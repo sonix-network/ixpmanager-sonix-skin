@@ -1,8 +1,3 @@
-<?php
-
-use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
-
-?>
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
     <?= $this->insert('layouts/ixp-logo-header'); ?>
 
@@ -12,9 +7,7 @@ use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
 
     <?php
         // hide most things until 2fa complete:
-        $authenticator = new GoogleAuthenticator( request() );
-
-        if( !Auth::getUser()->user2FA || !Auth::getUser()->user2FA->enabled || $authenticator->isAuthenticated() ):
+        if( $this->isNotPending2FA( Auth::getUser() ) ):
     ?>
 
     <!-- Collect the nav links, forms, and other content for toggling -->
@@ -28,14 +21,14 @@ use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
 
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle <?= !request()->is( 'customer/*' , 'switch/configuration', 'docstore/*' ) ?: 'active' ?>" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <?= ucfirst( config( 'ixp_fe.lang.customer.one' ) ) ?> Information
+                    <?= $t->ee( ucfirst( config( 'ixp_fe.lang.customer.one' ) ) ) ?> Information
                 </a>
                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                     <a class="dropdown-item <?= !request()->is( 'customer/details' ) ?: 'active' ?>" href="<?= route('customer@details') ?>">
-                        <?= ucfirst( config( 'ixp_fe.lang.customer.one' ) ) ?> Details
+                        <?= $t->ee( ucfirst( config( 'ixp_fe.lang.customer.one' ) ) ) ?> Details
                     </a>
                     <a class="dropdown-item <?= !request()->is( 'customer/associates' ) ?: 'active' ?>" href="<?= route( "customer@associates" ) ?>">
-                        Associate <?= ucfirst( config( 'ixp_fe.lang.customer.many' ) ) ?>
+                        Associate <?= $t->ee( ucfirst( config( 'ixp_fe.lang.customer.many' ) ) ) ?>
                     </a>
                     <a class="dropdown-item <?= !request()->is( 'switch/configuration' ) ?: 'active' ?>" href="<?= route('switch@configuration') ?>">
                         Switch Configuration
@@ -58,7 +51,7 @@ use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
             </li>
 
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle <?= !request()->is( 'peering-manager' , 'lg', 'peering-matrix', 'rs-prefixes/list' ) ?: 'active' ?>" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <a class="nav-link dropdown-toggle <?= !request()->is( 'peering-manager' , 'lg', 'peering-matrix' ) ?: 'active' ?>" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     Peering
                 </a>
                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
@@ -66,13 +59,6 @@ use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
                         <a class="dropdown-item <?= !request()->is( 'peering-manager' ) ?: 'active' ?>" href="<?= route('peering-manager@index') ?>">
                             Peering Manager
                         </a>
-                    <?php endif; ?>
-                    <?php if( !config( 'ixp_fe.frontend.disabled.rs-prefixes', false ) ): ?>
-                        <?php if( Auth::getUser()->customer->routeServerClient() ): ?>
-                            <a class="dropdown-item <?= !request()->is( 'rs-prefixes/list' ) ?: 'active' ?>" href="<?= route('rs-prefixes@list') ?>">
-                                Route Server Prefixes
-                            </a>
-                        <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if( !config( 'ixp_fe.frontend.disabled.rs-filters', true ) ): ?>
@@ -142,7 +128,7 @@ use PragmaRX\Google2FALaravel\Support\Authenticator as GoogleAuthenticator;
 
             <li class="nav-item">
                 <?php if( session()->exists( "switched_user_from" ) ): ?>
-                    <a class="nav-link" href="<?= route( 'switch-user@switchBack' ) ?>">
+                    <a id="nav-item-switch-user-back" class="nav-link" href="<?= route( 'switch-user@switchBack' ) ?>">
                         Switch Back
                     </a>
                 <?php else: ?>
